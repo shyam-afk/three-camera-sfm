@@ -46,17 +46,23 @@ Imagine a light ray from the tip of a vertical object passing through a tiny ope
 
 Let the camera center be the origin. Let the point be `(X,Y,Z)`, with X pointing right, Y down, and Z forward. The distance from the pinhole to the virtual image plane is f. On that plane the projected point is `(x,y)` relative to the optical axis. The small and large triangles share an angle and therefore are similar:
 
-$$\frac{x}{f}=\frac{X}{Z},\qquad \frac{y}{f}=\frac{Y}{Z}.$$
+```math
+\frac{x}{f}=\frac{X}{Z},\qquad \frac{y}{f}=\frac{Y}{Z}.
+```
 
 Solving for x and y gives
 
-$$x=f\frac{X}{Z},\qquad y=f\frac{Y}{Z}.$$
+```math
+x=f\frac{X}{Z},\qquad y=f\frac{Y}{Z}.
+```
 
 **Why a long focal length zooms in:** hold X, Y, Z and the physical sensor size fixed. Moving the virtual plane farther from the pinhole increases the projected distance from the center proportionally. The same object occupies more of the sensor. A shorter f produces a smaller image, and more of the surrounding scene fits on the sensor. A real lens has an effective focal length, which need not equal the physical lens-to-sensor distance at finite focus; this is the ideal pinhole model.
 
 For example, a two-unit-wide object 10 units away projects to width 100 px at f=500 px, and 200 px at f=1000 px. The actual object has not changed. For a centered 640-pixel-wide image with square pixels, horizontal field of view is
 
-$$\mathrm{FOV}_x=2\tan^{-1}\left(\frac{640}{2f_x}\right).$$
+```math
+\mathrm{FOV}_x=2\tan^{-1}\left(\frac{640}{2f_x}\right).
+```
 
 At f=500 px, this is 65.24°; at f=1000 px, 35.49°. Moving farther away instead reduces projected size because Z increases. Focal length and depth have different physical meanings, even though both affect image scale.
 
@@ -70,13 +76,17 @@ The physical optical axis meets the sensor at the **principal point**, generally
 
 Let cx and cy be the coordinates of the principal point, measured from the digital image origin. With pixel pitch sx, sy (physical length per pixel), define fx=f/sx and fy=f/sy. There is one ideal physical focal length f; fx and fy may differ because pixel scales differ. The zero-skew projection equations become
 
-$$u=f_x\frac{X}{Z}+c_x,\qquad v=f_y\frac{Y}{Z}+c_y.$$
+```math
+u=f_x\frac{X}{Z}+c_x,\qquad v=f_y\frac{Y}{Z}+c_y.
+```
 
 Take P=(4,2,10), fx=fy=500, cx=320, cy=240. Then u=500(4/10)+320=520 and v=500(2/10)+240=340.
 
 Instead of writing both equations separately, we package them in the **intrinsic matrix K**:
 
-$$K=\begin{bmatrix}f_x&0&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix},\qquad p=\begin{bmatrix}u\\v\\1\end{bmatrix}=K\begin{bmatrix}X/Z\\Y/Z\\1\end{bmatrix}=Kq.$$
+```math
+K=\begin{bmatrix}f_x&0&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix},\qquad p=\begin{bmatrix}u\\v\\1\end{bmatrix}=K\begin{bmatrix}X/Z\\Y/Z\\1\end{bmatrix}=Kq.
+```
 
 q is a normalized direction, and p is a homogeneous pixel. The third component 1 is a normalization convention; **the physical depth Z is not 1**. We can undo the pixel calibration by q=K⁻¹p. Camera distortion is omitted throughout the core example; real images must use an appropriate distortion model or be undistorted first.
 
@@ -88,13 +98,17 @@ Intrinsics explain how a camera forms its image, given a point expressed relativ
 
 Let C be the camera center in world coordinates. First subtract C from the world point Pw. Then express that difference in the camera's rotated axes using R (world-to-camera rotation). The complete operation is
 
-$$P_c=R(P_w-C)=RP_w+t,\qquad t=-RC.$$
+```math
+P_c=R(P_w-C)=RP_w+t,\qquad t=-RC.
+```
 
 R is a 3×3 proper rotation: RᵀR=I, det R=+1. t is the world origin expressed in camera coordinates, not generally the camera's world position. The inverse transformation is Pw=Rᵀ(Pc−t), and C=−Rᵀt.
 
 For a rightward camera yaw of θ around Y (with our X-right/Y-down/Z-forward convention), the world-to-camera rotation is
 
-$$R_y(\theta)=\begin{bmatrix}\cos\theta&0&-\sin\theta\\0&1&0\\\sin\theta&0&\cos\theta\end{bmatrix}.$$
+```math
+R_y(\theta)=\begin{bmatrix}\cos\theta&0&-\sin\theta\\0&1&0\\\sin\theta&0&\cos\theta\end{bmatrix}.
+```
 
 Why these signs? The new camera right axis in world coordinates is (cosθ,0,−sinθ), so its dot product with a vector gives the new X coordinate. The new forward axis is (sinθ,0,cosθ), so its dot product gives the new Z. We are rotating the coordinate axes, not moving the object.
 
@@ -110,8 +124,12 @@ Same Pw=(4,2,10), K with f=500, c=(320,240).
 
 For the last row, first subtract C=(2,0,0), getting (2,2,10). Multiply by R_y(30°):
 
-$$X_c=2\cos30^\circ-10\sin30^\circ=-3.268,$$
-$$Y_c=2,\quad Z_c=2\sin30^\circ+10\cos30^\circ=9.660.$$
+```math
+X_c=2\cos30^\circ-10\sin30^\circ=-3.268,
+```
+```math
+Y_c=2,\quad Z_c=2\sin30^\circ+10\cos30^\circ=9.660.
+```
 
 The negative X means the object is now on the camera's left. The object itself did not move. Notice that rotation can change the depth Zc too.
 
@@ -132,7 +150,9 @@ flowchart LR
 
 The equivalent compact homogeneous form is
 
-$$\boxed{Z_c\begin{bmatrix}u\\v\\1\end{bmatrix}=K[R\mid t]\begin{bmatrix}X_w\\Y_w\\Z_w\\1\end{bmatrix}}.$$
+```math
+\boxed{Z_c\begin{bmatrix}u\\v\\1\end{bmatrix}=K[R\mid t]\begin{bmatrix}X_w\\Y_w\\Z_w\\1\end{bmatrix}}.
+```
 
 K[R|t] is a 3×4 projection matrix, commonly denoted M (we reserve P for a 3D point). The last operation is division by the third component. Extrinsics convert **3D world coordinates to 3D camera coordinates**; intrinsics and perspective division convert those coordinates to **2D pixels**.
 
@@ -144,7 +164,9 @@ K[R|t] is a 3×4 projection matrix, commonly denoted M (we reserve P for a 3D po
 
 Suppose Camera 1 has f=500 and c=(320,240). It detects a pixel at (400,280). Undo the intrinsics:
 
-$$q_1=K^{-1}p_1=(0.16,0.08,1)^T.$$
+```math
+q_1=K^{-1}p_1=(0.16,0.08,1)^T.
+```
 
 That direction is known, but its distance is not. Every point below produces exactly the same pixel:
 
@@ -160,7 +182,9 @@ The entire viewing ray is P(Z)=Zq₁ for Z>0. We do not know which hypothetical 
 
 Take Camera 2 with the same intrinsics and C₂=(2,0,0), no rotation, for a first simple example. Camera 1 remains at the origin. Both cameras are stationary. Project each hypothetical position on Camera 1's ray into Camera 2:
 
-$$u_2=500\frac{0.16Z-2}{Z}+320=400-\frac{1000}{Z},\qquad v_2=280.$$
+```math
+u_2=500\frac{0.16Z-2}{Z}+320=400-\frac{1000}{Z},\qquad v_2=280.
+```
 
 | Z | Camera 1 pixel | Camera 2 pixel |
 |---:|---|---|
@@ -208,8 +232,12 @@ A grayscale pixel is an intensity, not a direction. A direction is calculated fr
 
 Using a central difference (omitting a common factor of 1/2), the horizontal gradient is 130−70=60. The downward gradient is 140−60=80. Magnitude = sqrt(60²+80²)=100, angle = atan2(80,60)=53.13° clockwise from the right under our image convention. Equal positive horizontal and vertical gradients give 45°. If both gradients vanish, the direction is undefined and contributes no vote. The actual SIFT convention for orientation can differ in sign; consistency matters.
 
-$$G_x=I(x+1,y)-I(x-1,y),\qquad G_y=I(x,y+1)-I(x,y-1).$$
-$$m=\sqrt{G_x^2+G_y^2},\qquad \theta=\mathrm{atan2}(G_y,G_x).$$
+```math
+G_x=I(x+1,y)-I(x-1,y),\qquad G_y=I(x,y+1)-I(x,y-1).
+```
+```math
+m=\sqrt{G_x^2+G_y^2},\qquad \theta=\mathrm{atan2}(G_y,G_x).
+```
 
 ## 3.4 Why 4 × 4 × 8 = 128?
 
@@ -225,7 +253,9 @@ The 16 cells each contribute eight numbers. Concatenate them in a fixed order: 1
 
 Suppose Camera 1 keypoint 14 has a normalized descriptor a, and two descriptors in Camera 2 are b₃₂ and b₃₃. Euclidean distance is
 
-$$d(a,b)=\sqrt{\sum_{j=1}^{128}(a_j-b_j)^2}.$$
+```math
+d(a,b)=\sqrt{\sum_{j=1}^{128}(a_j-b_j)^2}.
+```
 
 | Proposed match (illustrative) | Descriptor distance | Interpretation |
 |---|---:|---|
@@ -257,11 +287,15 @@ All 80 rows are available in [`data/matches.csv`](data/matches.csv). There are 7
 
 A straight line in the second image can be written `a u₂ + b v₂ + c = 0`. Package its coefficients as l₂=(a,b,c)ᵀ. The fundamental matrix transforms a pixel in image 1 into the coefficients of its corresponding epipolar line in image 2:
 
-$$l_2=Fp_1,\qquad p_1=(u_1,v_1,1)^T.$$
+```math
+l_2=Fp_1,\qquad p_1=(u_1,v_1,1)^T.
+```
 
 If the second observation p₂ lies on that line, then
 
-$$p_2^Tl_2=0\quad\Longrightarrow\quad\boxed{p_2^TFp_1=0}.$$
+```math
+p_2^Tl_2=0\quad\Longrightarrow\quad\boxed{p_2^TFp_1=0}.
+```
 
 This is a **necessary** condition for a correct match. A wrong point may also lie on the line, so geometry alone cannot guarantee identity. In real data, measured points rarely satisfy this exactly; use a geometric tolerance. Why a single F works for every match? The same two cameras took all the pictures, and their geometry is fixed. Each different first-image pixel generates its own line via that common matrix. We will derive the full geometric origin of F from the essential matrix in Chapter 4; for the moment understand the line equation.
 
@@ -269,11 +303,15 @@ This is a **necessary** condition for a correct match. A wrong point may also li
 
 Write F as nine unknown entries, row by row: `(a,b,c,d,e,f,g,h,i)`. Expanding p₂ᵀFp₁ gives
 
-$$u_2u_1a+u_2v_1b+u_2c+v_2u_1d+v_2v_1e+v_2f+u_1g+v_1h+i=0.$$
+```math
+u_2u_1a+u_2v_1b+u_2c+v_2u_1d+v_2v_1e+v_2f+u_1g+v_1h+i=0.
+```
 
 For an easy numerical pair p₁=(200,100,1), p₂=(160,100,1), we get
 
-$$32000a+16000b+160c+20000d+10000e+100f+200g+100h+i=0.$$
+```math
+32000a+16000b+160c+20000d+10000e+100f+200g+100h+i=0.
+```
 
 Each pair gives one row of A, with entries `[u₂u₁,u₂v₁,u₂,v₂u₁,v₂v₁,v₂,u₁,v₁,1]`. Eight suitable pairs give an 8×9 matrix A. A homogeneous system Af=0 always has the trivial zero solution, which is useless. We instead require ||f||=1 and minimize ||Af||. SVD returns the right singular vector associated with the nullspace (or smallest singular value in an overdetermined case). Reshape to 3×3. F has rank two and is defined only up to nonzero scale; it has seven degrees of freedom. The eight-point method first solves a linear homogeneous problem, then enforces rank two by setting its smallest singular value to zero. It is not the only estimator.
 
@@ -297,7 +335,9 @@ A one-to-one appearance match can still be wrong. If we fit all 80 pairs in ordi
 
 The raw scalar p₂ᵀFp₁ depends on F's arbitrary scale. The distance from p₂ to its predicted epipolar line l₂=(a,b,c) is |a u₂+b v₂+c|/sqrt(a²+b²). A useful two-sided first-order approximation is the **Sampson error**:
 
-$$d_S=\frac{|p_2^TFp_1|}{\sqrt{(Fp_1)_1^2+(Fp_1)_2^2+(F^Tp_2)_1^2+(F^Tp_2)_2^2}}.$$
+```math
+d_S=\frac{|p_2^TFp_1|}{\sqrt{(Fp_1)_1^2+(Fp_1)_2^2+(F^Tp_2)_1^2+(F^Tp_2)_2^2}}.
+```
 
 We use this square-root form in pixels (some texts define the squared quantity instead). A pair is counted as an inlier when dS<1 px in this example. The threshold is illustrative and dataset-dependent. Thus **epipolar verification is already inside RANSAC**, not a mandatory second independent rejection stage.
 
@@ -322,7 +362,9 @@ The refinement gives 76 inliers and four outliers. The final inliers have Sampso
 
 Suppose parallel cameras differ by horizontal translation, with identical intrinsics. An illustrative F (up to scale) is
 
-$$F=\begin{bmatrix}0&0&0\\0&0&-1\\0&1&0\end{bmatrix}.$$
+```math
+F=\begin{bmatrix}0&0&0\\0&0&-1\\0&1&0\end{bmatrix}.
+```
 
 Take pixel (200,150). Fp₁=(0,−1,150)ᵀ, which is the line −v₂+150=0. Candidate (180,210) gives −60 and is inconsistent; candidate (140,150) gives zero and is geometrically plausible. Neither camera is moved. If the ambiguous candidate was originally discarded by the ratio test, optional **guided matching** may revisit it using the estimated geometry. A point lying on the line is not proof of a correct match. If two candidates both lie on it, additional evidence is needed. In the normal pipeline we can proceed with the verified 76 pairs without recovering all previously discarded observations.
 
@@ -338,11 +380,15 @@ Recall p=Kq, where q=(Xc/Zc,Yc/Zc,1)ᵀ. A point that projects to (420,290) for 
 
 Start from p₂ᵀFp₁=0. Substitute p₁=K₁q₁ and p₂=K₂q₂:
 
-$$(K_2q_2)^TF(K_1q_1)=q_2^T(K_2^TFK_1)q_1=0.$$
+```math
+(K_2q_2)^TF(K_1q_1)=q_2^T(K_2^TFK_1)q_1=0.
+```
 
 The middle matrix is E, the **essential matrix**:
 
-$$\boxed{E=K_2^TFK_1},\qquad q_2^TEq_1=0.$$
+```math
+\boxed{E=K_2^TFK_1},\qquad q_2^TEq_1=0.
+```
 
 Why multiply instead of using inverses? Reversing the formula gives F=K₂⁻ᵀEK₁⁻¹. So multiplying from the left by K₂ᵀ and from the right by K₁ cancels exactly those inverse factors. K is not a separate block of entries that we simply erase. We change the coordinate system on both sides of the bilinear constraint.
 
@@ -350,15 +396,21 @@ Why multiply instead of using inverses? Reversing the formula gives F=K₂⁻ᵀ
 
 Take K₁=K₂=K with f=500 and principal point (320,240):
 
-$$K=\begin{bmatrix}500&0&320\\0&500&240\\0&0&1\end{bmatrix},\quad F=\begin{bmatrix}0&0&0\\0&0&-0.002\\0&0.002&0\end{bmatrix}.$$
+```math
+K=\begin{bmatrix}500&0&320\\0&500&240\\0&0&1\end{bmatrix},\quad F=\begin{bmatrix}0&0&0\\0&0&-0.002\\0&0.002&0\end{bmatrix}.
+```
 
 First multiply F K₁:
 
-$$FK_1=\begin{bmatrix}0&0&0\\0&0&-0.002\\0&1&0.48\end{bmatrix}.$$
+```math
+FK_1=\begin{bmatrix}0&0&0\\0&0&-0.002\\0&1&0.48\end{bmatrix}.
+```
 
 Then multiply K₂ᵀ from the left:
 
-$$E=\begin{bmatrix}500&0&0\\0&500&0\\320&240&1\end{bmatrix}\begin{bmatrix}0&0&0\\0&0&-0.002\\0&1&0.48\end{bmatrix}=\begin{bmatrix}0&0&0\\0&0&-1\\0&1&0\end{bmatrix}.$$
+```math
+E=\begin{bmatrix}500&0&0\\0&500&0\\320&240&1\end{bmatrix}\begin{bmatrix}0&0&0\\0&0&-0.002\\0&1&0.48\end{bmatrix}=\begin{bmatrix}0&0&0\\0&0&-1\\0&1&0\end{bmatrix}.
+```
 
 This is a simple horizontal example. The actual three-camera experiment uses rotated cameras; its numerical F, K and E are displayed in [lab 4A](docs/index.html#pose).
 
@@ -366,7 +418,9 @@ This is a simple horizontal example. The actual three-camera experiment uses rot
 
 Here is the missing physical link. Coordinates of the same 3D point in two cameras are related by
 
-$$P_2=RP_1+t.$$
+```math
+P_2=RP_1+t.
+```
 
 Express all vectors using Camera 2's axes. The vector t runs from Camera 2's center to Camera 1's center; RP₁ runs from Camera 1's center to the physical point; P₂ runs directly from Camera 2 to the point. By head-to-tail vector addition t+RP₁=P₂. The three vectors are coplanar. This is the epipolar plane from Chapter 2.
 
@@ -374,31 +428,45 @@ Express all vectors using Camera 2's axes. The vector t runs from Camera 2's cen
 
 A cross product of two vectors in a plane gives a vector perpendicular to that plane. A dot product with any vector lying in that plane is therefore zero. Algebraically, take the cross product with t on both sides of the camera equation:
 
-$$t\times P_2=t\times(RP_1+t)=t\times RP_1$$
+```math
+t\times P_2=t\times(RP_1+t)=t\times RP_1
+```
 
 because t×t=0. The vector t×RP₁ is perpendicular to P₂, hence
 
-$$P_2^T(t\times RP_1)=0.$$
+```math
+P_2^T(t\times RP_1)=0.
+```
 
 But P₁=Z₁q₁ and P₂=Z₂q₂, where the depths Z₁,Z₂ are unknown. Substitute:
 
-$$Z_1Z_2\,q_2^T(t\times Rq_1)=0.$$
+```math
+Z_1Z_2\,q_2^T(t\times Rq_1)=0.
+```
 
 For visible nonzero depths, divide out Z₁Z₂. Notice that **the unknown depths disappear**:
 
-$$q_2^T(t\times Rq_1)=0.$$
+```math
+q_2^T(t\times Rq_1)=0.
+```
 
 A cross product with a fixed vector is a linear transformation. For t=(tx,ty,tz), define
 
-$$[t]_\times=\begin{bmatrix}0&-t_z&t_y\\t_z&0&-t_x\\-t_y&t_x&0\end{bmatrix}.$$
+```math
+[t]_\times=\begin{bmatrix}0&-t_z&t_y\\t_z&0&-t_x\\-t_y&t_x&0\end{bmatrix}.
+```
 
 Multiplying this matrix by any 3-vector a gives precisely t×a. It is called a skew-symmetric matrix because [t]×ᵀ=−[t]×. Therefore
 
-$$q_2^T[t]_\times Rq_1=0.$$
+```math
+q_2^T[t]_\times Rq_1=0.
+```
 
 Compare with q₂ᵀEq₁=0. Under suitable nondegenerate geometry, E is proportional to `[t]×R`. We choose a scale convention to write
 
-$$\boxed{E=[t]_\times R}.$$
+```math
+\boxed{E=[t]_\times R}.
+```
 
 There is the origin of the entire formula. Rotation and translation are coupled, not simply stored in separate locations. The same derivation also gives F=K₂⁻ᵀ[t]×RK₁⁻¹. It explains why the line l₂=Fp₁ must contain the corresponding second-image point. When the baseline is zero, E is zero and ordinary two-view translation/depth recovery is not possible.
 
@@ -406,7 +474,9 @@ There is the origin of the entire formula. Rotation and translation are coupled,
 
 A matrix can rotate, reflect, stretch or collapse an input vector. SVD is a factorization that separates these operations. For a real 3×3 matrix A,
 
-$$\boxed{A=U\Sigma V^T}.$$
+```math
+\boxed{A=U\Sigma V^T}.
+```
 
 U and V have orthonormal columns (orthogonal matrices, potentially including reflections); Σ is diagonal and contains nonnegative singular values, ordered from largest to smallest. Apply from right to left: Vᵀ expresses input in special axes, Σ scales along those axes, U maps the result into output axes. For example Σ=diag(3,1,0) turns a unit sphere into a flat ellipse: the first coordinate is multiplied by 3, the second remains, the third vanishes. The zero singular value identifies a lost direction. A singular value is not itself an angle or a translation.
 
@@ -418,7 +488,9 @@ U and V have orthonormal columns (orthogonal matrices, potentially including ref
 
 Start with A=UΣVᵀ. Multiply by Aᵀ on the right and on the left:
 
-$$AA^T=U\Sigma^2U^T,\qquad A^TA=V\Sigma^2V^T.$$
+```math
+AA^T=U\Sigma^2U^T,\qquad A^TA=V\Sigma^2V^T.
+```
 
 This follows from VᵀV=I and UᵀU=I. Therefore the columns of U and V are eigenvectors of AAᵀ and AᵀA, respectively, and each singular value is the square root of its corresponding eigenvalue. The directions must be paired consistently: if σᵢ>0 and vᵢ is a unit eigenvector of AᵀA, compute uᵢ=Avᵢ/σᵢ; complete the orthonormal bases for zero directions. Repeated singular values mean the individual basis vectors are not unique. Practical implementations use stable numerical SVD algorithms rather than explicitly squaring the matrix (which can worsen conditioning). We use NumPy's SVD in the experiment.
 
@@ -426,15 +498,21 @@ This follows from VᵀV=I and UᵀU=I. Therefore the columns of U and V are eige
 
 Start from E=[t]×R. Rotation preserves length and has RRᵀ=I, so
 
-$$EE^T=[t]_\times RR^T[t]_\times^T=[t]_\times[t]_\times^T.$$
+```math
+EE^T=[t]_\times RR^T[t]_\times^T=[t]_\times[t]_\times^T.
+```
 
 A vector identity gives
 
-$$[t]_\times[t]_\times^T=\|t\|^2 I-tt^T.$$
+```math
+[t]_\times[t]_\times^T=\|t\|^2 I-tt^T.
+```
 
 Apply this to the vector t: the result is ||t||²t−t||t||²=0. For any vector perpendicular to t, the ttᵀ term vanishes, leaving ||t||² times that vector. Thus the eigenvalues of EEᵀ are ||t||², ||t||², and 0. Taking square roots, the singular values are
 
-$$\boxed{\|t\|,\ \|t\|,\ 0}.$$
+```math
+\boxed{\|t\|,\ \|t\|,\ 0}.
+```
 
 This is a geometric result, not a coincidence. A cross product with t annihilates the component parallel to t and rotates the perpendicular plane by 90°, scaling it by ||t||. We cannot recover ||t|| in physical metres from two uncalibrated-in-scale photographs: E has arbitrary scale. Normalize to σ=(1,1,0) or enforce (s,s,0) with s the mean of the two leading measured singular values. In noisy estimation, E=K₂ᵀFK₁ will generally not have exactly equal singular values, so project it to the valid essential-matrix manifold.
 
@@ -442,7 +520,9 @@ This is a geometric result, not a coincidence. A cross product with t annihilate
 
 All output vectors of E are perpendicular to t because they are cross products with t. This implies tᵀE=0. In other words, t is a vector in the **left nullspace** of E. If E=UΣVᵀ, the third column of U is the left singular vector corresponding to the zero singular value; it spans that nullspace.
 
-$$\boxed{\hat t=\pm U_{:,3}}.$$
+```math
+\boxed{\hat t=\pm U_{:,3}}.
+```
 
 This gives a unit direction, but not its sign or physical magnitude. Don't confuse U's third column with the third column of E, or with the camera center C₂. Translation t is expressed in Camera 2's axes; its center in Camera 1's reference coordinates is C₂=−Rᵀt.
 
@@ -450,15 +530,21 @@ This gives a unit direction, but not its sign or physical magnitude. Don't confu
 
 Let W be the following fixed 90° rotation about the third coordinate axis:
 
-$$W=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix},\qquad W^T=\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}.$$
+```math
+W=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix},\qquad W^T=\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}.
+```
 
 The third coordinate axis here is in the **SVD basis**, not necessarily the world's Z axis. To understand the algebra, set S=diag(1,1,0), J=[e₃]×, where e₃=(0,0,1)ᵀ. Then J=SW=WS and JWᵀ=S. Choose proper orthogonal U,V by flipping their zero-singular directions if needed (this does not affect the projected rank-two E). Because U is a proper rotation, cross products transform as `[U e₃]×=U J Uᵀ`. For t=Ue₃ and R=UWᵀVᵀ,
 
-$$[t]_\times R=UJU^TUW^TV^T=UJW^TV^T=USV^T.$$
+```math
+[t]_\times R=UJU^TUW^TV^T=UJW^TV^T=USV^T.
+```
 
 More directly, the middle product is JWᵀ=S. This is why the 90° matrix undoes the perpendicular transformation in the SVD plane. With W instead of Wᵀ, JW=−S on the first two axes. Since E and −E describe the same epipolar constraint, both rotations are candidates:
 
-$$\boxed{R_a=UWV^T,\qquad R_b=UW^TV^T}.$$
+```math
+\boxed{R_a=UWV^T,\qquad R_b=UW^TV^T}.
+```
 
 Ensure det(R)=+1; using proper U and V makes both candidates proper. The four combinations (Ra,±t), (Rb,±t) satisfy the same two-view epipolar geometry up to sign. SVD alone does not identify which is physically correct.
 
@@ -466,21 +552,31 @@ Ensure det(R)=+1; using proper U and V makes both candidates proper. The four co
 
 This separate exact example is designed so you can perform each multiplication by hand. Suppose E is already known (estimated from correspondences, then rescaled). Put s=sin30°=0.5 and c=cos30°=0.8660254. Take
 
-$$E=\begin{bmatrix}0&0&0\\s&0&c\\0&-1&0\end{bmatrix}.$$
+```math
+E=\begin{bmatrix}0&0&0\\s&0&c\\0&-1&0\end{bmatrix}.
+```
 
 We do not assume the unknown pose when decomposing it. First compute EEᵀ=diag(0,1,1). Its eigenvalues are 1,1,0. Choose the corresponding unit eigenvectors as e₂,e₃,e₁, giving
 
-$$U=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix},\qquad\Sigma=\begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix}.$$
+```math
+U=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix},\qquad\Sigma=\begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix}.
+```
 
 For each nonzero singular value, vᵢ=Eᵀuᵢ/σᵢ. Therefore v₁=(s,0,c), v₂=(0,−1,0). Complete with the perpendicular unit vector v₃=v₁×v₂=(c,0,−s). This gives
 
-$$V^T=\begin{bmatrix}s&0&c\\0&-1&0\\c&0&-s\end{bmatrix}.$$
+```math
+V^T=\begin{bmatrix}s&0&c\\0&-1&0\\c&0&-s\end{bmatrix}.
+```
 
 Multiplying UΣVᵀ yields the original E. Its third U column is (1,0,0), so t may be either (+1,0,0) or (−1,0,0). The two candidate rotations, found by actual multiplication, are
 
-$$R_a=UWV^T=\begin{bmatrix}c&0&-s\\0&1&0\\s&0&c\end{bmatrix},$$
+```math
+R_a=UWV^T=\begin{bmatrix}c&0&-s\\0&1&0\\s&0&c\end{bmatrix},
+```
 
-$$R_b=UW^TV^T=\begin{bmatrix}c&0&-s\\0&-1&0\\-s&0&-c\end{bmatrix}.$$
+```math
+R_b=UW^TV^T=\begin{bmatrix}c&0&-s\\0&-1&0\\-s&0&-c\end{bmatrix}.
+```
 
 Ra is the rightward 30° yaw of Chapter 1. Rb differs by a 180° rotation about the translation direction. We cannot select either just because one seems simpler. We use observations.
 
@@ -499,7 +595,9 @@ The values for Rb follow by equating its Y and Z constraints and solving the X c
 
 The experiment's calibrated E has singular values approximately (63.20374, 63.16086, 0). Their magnitude is arbitrary because F was normalized by its Frobenius norm. We replace the two leading values with their average and the third with zero. The third column of U is approximately (−0.99563,−0.09028,−0.02372). After trying four candidates, the positive-depth counts are 0, 0, 76, 0. Candidate 3 is selected, with
 
-$$R_2\approx\begin{bmatrix}0.992394&0.000259&0.123099\\-0.000302&1.000000&0.000327\\-0.123099&-0.000362&0.992394\end{bmatrix},\qquad t_2\approx\begin{bmatrix}-0.995634\\-0.090284\\-0.023717\end{bmatrix}.$$
+```math
+R_2\approx\begin{bmatrix}0.992394&0.000259&0.123099\\-0.000302&1.000000&0.000327\\-0.123099&-0.000362&0.992394\end{bmatrix},\qquad t_2\approx\begin{bmatrix}-0.995634\\-0.090284\\-0.023717\end{bmatrix}.
+```
 
 The center is C₂≈(0.98511,0.09053,0.14613), not t₂. The recovered yaw is about −7.07°. We arbitrarily fix ||t₂||=1 for reconstruction scale. SVD's individual vectors and candidate numbering may differ under different numerical libraries; the physical result, after resolving signs, should agree.
 
@@ -521,7 +619,9 @@ Return to the simple parallel arrangement C₁=(0,0,0), C₂=(2,0,0), with f=500
 
 For rectified parallel cameras with common horizontal focal length and baseline B, disparity d=u₁−u₂ and
 
-$$Z=\frac{f_x B}{d}.$$
+```math
+Z=\frac{f_x B}{d}.
+```
 
 The baseline determines scale. Small disparity means far depth and high sensitivity to pixel error. If disparity is zero, the ideal intersection is at infinity (or the arrangement is degenerate). This direct formula is not valid for arbitrary unrectified camera poses.
 
@@ -531,11 +631,15 @@ The baseline determines scale. Small disparity means far depth and high sensitiv
 
 For each camera j, define Mj=Kj[Rj|tj] and let its rows be m₁ᵀ,m₂ᵀ,m₃ᵀ. From the perspective equations, eliminate the unknown projective scale:
 
-$$u_j=\frac{m_1^TP_h}{m_3^TP_h},\qquad v_j=\frac{m_2^TP_h}{m_3^TP_h}.$$
+```math
+u_j=\frac{m_1^TP_h}{m_3^TP_h},\qquad v_j=\frac{m_2^TP_h}{m_3^TP_h}.
+```
 
 Multiply across and rearrange:
 
-$$(u_jm_3^T-m_1^T)P_h=0,\qquad(v_jm_3^T-m_2^T)P_h=0.$$
+```math
+(u_jm_3^T-m_1^T)P_h=0,\qquad(v_jm_3^T-m_2^T)P_h=0.
+```
 
 Stack these two rows for both cameras into a 4×4 matrix A. Solve AP_h≈0 via the smallest right singular vector, with a nonzero homogeneous solution. Divide the first three entries by the fourth. For more than two cameras, append the corresponding two rows for each camera. This linear DLT triangulation is a useful initializer; real rays are noisy and do not intersect exactly. Nonlinear reprojection minimization may improve the result. Reject negative depth, excessive reprojection error and poor triangulation angle.
 
@@ -560,7 +664,9 @@ We have already reconstructed 76 3D points. The third image contains 90 observat
 
 For each of the 60 existing points we already know its estimated P_w. We also know its measured pixel in Camera 3. Find the R₃,t₃ that make the projection agree with the observation:
 
-$$p_{3,i}\sim K_3[R_3\mid t_3]P_{h,i}.$$
+```math
+p_{3,i}\sim K_3[R_3\mid t_3]P_{h,i}.
+```
 
 This is **Perspective-n-Point (PnP)**. Each observation provides two scalar constraints, so 60 points give 120 constraints on six pose degrees of freedom (with known K₃). Different PnP algorithms require different minimal samples; some have multiple solutions, and degeneracies matter. Robust PnP uses RANSAC to handle wrong associations and refines the pose with reprojection error. Our code calls OpenCV solvePnPRansac with EPnP, followed by iterative refinement. All 60 shared observations pass its inlier test.
 
@@ -588,7 +694,9 @@ The point cloud grows from 76 to 100 points. We do not obtain 76+90 points: many
 
 All estimated camera poses and 3D points have errors. The original observed pixels are the measurements. Project each estimated point into each camera that observes it, and compare with the actual measured pixel. The residual vector has two components. Bundle adjustment jointly optimizes camera rotations, translations, 3D points (and sometimes intrinsics) to minimize these residuals:
 
-$$\min_{R_j,t_j,P_i}\sum_{(j,i)\in\mathcal O}\rho\left(\left\|p_{ji}-\pi(K_j(R_jP_i+t_j))\right\|^2\right),$$
+```math
+\min_{R_j,t_j,P_i}\sum_{(j,i)\in\mathcal O}\rho\left(\left\|p_{ji}-\pi(K_j(R_jP_i+t_j))\right\|^2\right),
+```
 
 where O is the set of observed tracks, π divides by the third coordinate, and ρ is a robust loss (ordinary least squares is used in our clean synthetic example). Rotations must remain proper; the script uses Rodrigues vectors. Fix Camera 1 and the first baseline norm to remove the similarity gauge freedom. If all camera centers and points were scaled together, the projected pixels would not change, so the absolute scale remains unobservable without another source of metric information.
 
